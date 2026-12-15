@@ -18,6 +18,9 @@ function createApp() {
 
   // Core inventory routes (Phase 2).
   app.use('/', require('./routes/inventory'));
+  // Read endpoints + SSE stream (Phase 3).
+  app.use('/', require('./routes/reads'));
+  app.use('/', require('./routes/stream'));
 
   // Central error handler: unexpected DB/engine failures -> 500.
   app.use((err, req, res, next) => {

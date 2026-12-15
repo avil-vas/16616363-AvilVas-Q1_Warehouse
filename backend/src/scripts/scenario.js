@@ -118,6 +118,50 @@ async function main() {
   r = await post('pick', { transaction_id: 'TXN-401', bin: 'A-12', product_id: P, batch_id: B, quantity: -5, operator_id: 'OP-1' });
   check('negative quantity -> 400', r.http === 400);
 
+  console.log('\n[7] Reads + SSE real-time push (<1s)');
+  await reset();
+  const snap = await fetch(`${BASE}/inventory/A-12`).then((x) => x.json());
+  check('GET /inventory/A-12 -> 10 units of CAP-100/BATCH-001',
+    snap.quantity === 10 && snap.product_id === P && snap.batch_id === B, JSON.stringify(snap));
+  const ghost = await fetch(`${BASE}/inventory/ZZ-99`);
+  check('GET /inventory/unknown-bin -> 404', ghost.status === 404);
+
+  // Ledger read
+  const t = await post('pick', { transaction_id: 'TXN-501', bin: 'A-12', product_id: P, batch_id: B, quantity: 3, order_id: 'SO-X', operator_id: 'OP-11' });
+  const led2 = await fetch(`${BASE}/transactions/A-12`).then((x) => x.json());
+  check('GET /transactions/A-12 contains SEED + TXN-501',
+    led2.count === 2 && led2.transactions.some((x) => x.transaction_id === 'TXN-501'), JSON.stringify(led2));
+
+  // SSE: subscribe, then fire a mutation; measure push latency.
+  const ctrl = new AbortController();
+  const sse = await fetch(`${BASE}/stream/inventory?bin=A-12`, { signal: ctrl.signal });
+  const reader = sse.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  let initialSeen = false;
+  while (!initialSeen) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    if (buf.includes('event: initial')) initialSeen = true;
+  }
+  check('SSE connected and delivered initial snapshot', initialSeen);
+  const t0 = Date.now();
+  const push = post('receive', { transaction_id: 'TXN-SSE', bin: 'A-12', product_id: P, batch_id: B, quantity: 55, operator_id: 'OP-23' });
+  let pushSeen = false;
+  while (!pushSeen) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    if (buf.includes('TXN-SSE')) pushSeen = true;
+  }
+  const latency = Date.now() - t0;
+  check(`SSE pushed the change in ${latency}ms (<1000ms)`, pushSeen && latency < 1000);
+  const pushed = (await push).body;
+  check('pushed event reflects post-commit state (62 units)',
+    buf.includes('"quantity":62') && pushed.status === 'APPLIED', buf.slice(-300));
+  ctrl.abort();
+
   await conn.end();
   console.log(failures === 0 ? '\nALL SCENARIOS PASSED' : `\n${failures} CHECK(S) FAILED`);
   process.exit(failures === 0 ? 0 : 1);

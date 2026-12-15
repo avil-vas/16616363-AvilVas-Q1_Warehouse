@@ -12,4 +12,10 @@
   guarded atomic pick, sorted-lock move, and an end-to-end scenario script. Scenario
   found a validation bug in the move route (AI-authored), fixed and re-run: all checks pass.
 
+## 3. Phase 3 build
+- **Prompt:** "yes"
+- **Outcome:** AI added GET /inventory/{bin}, GET /transactions/{bin} and the SSE stream
+  with an initial snapshot + post-commit pushes; scenario extended with a measured SSE
+  latency check (9ms observed). All 27 checks pass.
+
 _(subsequent prompts will be appended as work continues)_
