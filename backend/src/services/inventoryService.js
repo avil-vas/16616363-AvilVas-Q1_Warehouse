@@ -153,7 +153,7 @@ async function receive({ bin, product_id, batch_id, quantity, ...ledgerFields })
         );
         return {
           applied: true,
-          bins: [{ bin, product_id, batch_id, quantity }],
+          bins: [{ bin, product_id, batch_id, quantity, change: quantity }],
         };
       }
 
@@ -168,7 +168,7 @@ async function receive({ bin, product_id, batch_id, quantity, ...ledgerFields })
       );
       return {
         applied: true,
-        bins: [{ bin, product_id, batch_id, quantity: newQty }],
+        bins: [{ bin, product_id, batch_id, quantity: newQty, change: quantity }],
       };
     }
   );
@@ -220,7 +220,7 @@ async function pick({ bin, product_id, batch_id, quantity, ...ledgerFields }) {
       const newQty = rows.length ? rows[0].quantity : 0;
       return {
         applied: true,
-        bins: [{ bin, product_id, batch_id, quantity: newQty, emptied: newQty === 0 }],
+        bins: [{ bin, product_id, batch_id, quantity: newQty, emptied: newQty === 0, change: -quantity }],
       };
     }
   );
@@ -290,8 +290,8 @@ async function move({ from_bin, to_bin, product_id, batch_id, quantity, ...ledge
       return {
         applied: true,
         bins: [
-          { bin: from_bin, product_id, batch_id, quantity: srcQty, emptied: srcQty === 0 },
-          { bin: to_bin, product_id, batch_id, quantity: (dst ? dst.quantity : 0) + quantity },
+          { bin: from_bin, product_id, batch_id, quantity: srcQty, emptied: srcQty === 0, change: -quantity },
+          { bin: to_bin, product_id, batch_id, quantity: (dst ? dst.quantity : 0) + quantity, change: quantity },
         ],
       };
     }
@@ -303,6 +303,7 @@ async function move({ from_bin, to_bin, product_id, batch_id, quantity, ...ledge
 /** Fan out post-commit change events (SSE clients get them in <1s). */
 function publish(result, transactionId, operation) {
   if (result.replayed || !result.applied) return; // only real state changes push
+  const route = { from_bin: result.ledger.from_bin, to_bin: result.ledger.to_bin };
   for (const b of result.bins) {
     publishInventoryChange({
       type: 'inventory_changed',
@@ -312,6 +313,8 @@ function publish(result, transactionId, operation) {
       product_id: b.product_id,
       batch_id: b.batch_id,
       quantity: b.quantity,
+      change: b.change,
+      ...route,
       server_ts: new Date().toISOString(),
     });
   }

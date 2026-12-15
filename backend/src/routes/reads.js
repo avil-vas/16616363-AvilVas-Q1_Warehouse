@@ -5,6 +5,22 @@ const { pool } = require('../db');
 
 const router = express.Router();
 
+// GET /inventory — every bin with its current state (dashboard table).
+// Also covers empty bins: LEFT JOIN so hierarchy bins with no stock appear too.
+router.get('/inventory', async (req, res, next) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT b.bin_id, b.zone, b.warehouse, b.plant,
+              i.product_id, i.batch_id, i.quantity,
+              (i.quantity IS NULL OR i.quantity = 0) AS is_empty
+       FROM bins b
+       LEFT JOIN inventory i ON i.bin_id = b.bin_id
+       ORDER BY b.bin_id`
+    );
+    res.json({ bins: rows });
+  } catch (e) { next(e); }
+});
+
 // GET /inventory/{bin} — current snapshot. Target < 50ms (PK lookup).
 router.get('/inventory/:bin', async (req, res, next) => {
   try {
@@ -27,6 +43,31 @@ router.get('/inventory/:bin', async (req, res, next) => {
       bin_id: bin, product_id: null, batch_id: null,
       quantity: 0, empty: true, zone: bins[0].zone,
       warehouse: bins[0].warehouse, plant: bins[0].plant,
+    });
+  } catch (e) { next(e); }
+});
+
+// GET /transactions — recent transactions across ALL bins (dashboard history)
+// plus aggregate counters for the stat cards. Newest first.
+router.get('/transactions', async (req, res, next) => {
+  try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 1000);
+    const [stats] = await pool.query(
+      `SELECT COUNT(*) AS total, COALESCE(SUM(status = 'APPLIED'), 0) AS applied
+       FROM transactions`
+    );
+    const [rows] = await pool.execute(
+      `SELECT transaction_id, operation, product_id, batch_id, from_bin, to_bin,
+              quantity, order_id, operator_id, client_ts, status, reject_reason,
+              server_ts
+       FROM transactions
+       ORDER BY server_ts DESC, transaction_id DESC
+       LIMIT ${limit}`
+    );
+    res.json({
+      total: Number(stats[0].total),
+      applied: Number(stats[0].applied),
+      transactions: rows,
     });
   } catch (e) { next(e); }
 });

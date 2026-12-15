@@ -51,9 +51,11 @@ MySQL is exposed on host port **3307** to avoid clashing with a local MySQL.
 | POST | `/inventory/receive` | Receive stock into a bin (idempotent, batch-rule enforced) |
 | POST | `/inventory/pick` | Pick stock (atomic, never negative) |
 | POST | `/inventory/move` | Move stock between bins (single atomic transaction) |
+| GET | `/inventory` | All bins with current state (dashboard table) |
 | GET | `/inventory/{bin}` | Current bin snapshot (<50ms, non-locking) |
+| GET | `/transactions` | Recent transactions (all bins) + counters |
 | GET | `/transactions/{bin}` | Immutable ledger for a bin |
-| GET | `/stream/inventory` | SSE live inventory updates (<1s) |
+| GET | `/stream/inventory` | SSE live inventory updates (<1s), optional `?bin=` filter |
 
 ## Project layout
 ```

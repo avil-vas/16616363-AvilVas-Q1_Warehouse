@@ -25,4 +25,13 @@
   proxy (initial snapshot + push 54ms) with a temporary node script after an inline
   `node -e` one-liner failed due to PowerShell quoting — logged as an AI mistake.
 
+## 5. Dashboard redesign to mockup
+- **Prompt:** "build frontend like the above image and maintain consistent styling across the system" (with a UI mockup image attached)
+- **Outcome:** AI rebuilt the dashboard to match the mockup (dark sidebar nav, stat cards,
+  bin table with search + status chips, real-time feed, Receive/Pick/Move forms, global
+  transaction history, API docs view) with a shared design-token stylesheet. Added
+  GET /inventory (bin list) and GET /transactions (global recent + counters) to support
+  it. Three AI-authored bugs were caught via browser console/screenshots and the SSE
+  frame content (see DECISIONS "AI was wrong" items 6-7). Scenario suite re-run: all pass.
+
 _(subsequent prompts will be appended as work continues)_

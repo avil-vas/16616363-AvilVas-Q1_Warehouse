@@ -76,3 +76,13 @@
    `t.product`/`t.batch` while the API returns `product_id`/`batch_id`, so ledger rows
    displayed "5 × /". **Caught by** reading a screenshot of the running UI; fixed and
    verified in the browser.
+6. **`AS empty` SQL alias → ER_PARSE_ERROR.** `EMPTY` is a reserved keyword in MySQL 8;
+   the new `GET /inventory` list endpoint failed with a 500. **Caught by** the browser
+   console showing the 500 and the API error handler surfacing `ER_PARSE_ERROR`;
+   renamed the alias to `is_empty`.
+7. **SSE events carried the resulting bin quantity, not the change.** The live feed
+   said "Received 100 units" when 50 were added to a bin already holding 50. Two
+   sub-mistakes: the service never put the delta on the event, and then `publish()`
+   dropped the `change` field it *did* add (event builder whitelists fields).
+   **Caught by** reading the feed text in the UI and the raw SSE frame via a test
+   script; fixed in both places and re-verified ("Picked 30 units from A-12").
