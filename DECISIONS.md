@@ -67,3 +67,8 @@
    **Caught by** noticing results were byte-identical across runs; resolved by
    restarting the server (and switching to `npm run dev` / `node --watch` while
    iterating).
+3. **Inline verification script broke under PowerShell.** The AI tried to verify the
+   dashboard with a `node -e "..."` one-liner containing JS double quotes; PowerShell
+   mangling produced `id=" root\"` and a SyntaxError.
+   **Caught by** the immediate SyntaxError pointing at mangled quotes; fixed by
+   writing the script to a real file instead of inlining it.

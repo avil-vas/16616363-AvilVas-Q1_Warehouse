@@ -26,6 +26,19 @@ npm run seed
 npm start
 ```
 
+Dashboard (optional, supervisor view):
+
+```bash
+# 4. Start the React dashboard on http://localhost:5173
+cd ../frontend
+npm install
+npm run dev
+```
+
+The dashboard subscribes to the SSE stream (via the Vite dev proxy, so no CORS
+setup), shows live bin counts, and includes a scanner simulator that fires
+receive/pick/move against the API so the invariants can be demonstrated live.
+
 Health check: `GET http://localhost:3000/health` → `{"status":"ok","db":"up"}`
 
 ## Configuration
@@ -51,9 +64,14 @@ backend/
     db.js                 mysql2 pool + withTransaction helper
     app.js                Express app
     server.js             entry point
+    events.js             in-process pub/sub feeding the SSE stream
+    services/inventoryService.js   receive/pick/move engine
+    routes/               inventory (mutations), reads, stream (SSE)
     migrations/schema.sql 2 tables: inventory (PK bin), transactions (PK txn_id)
     migrations/seed.sql   hierarchy + benchmark seed
     scripts/              migrate / seed / scenario runners
+frontend/
+  src/App.jsx             live supervisor dashboard (SSE + scanner simulator)
 DESIGN.md ASSUMPTIONS.md DECISIONS.md PROMPTS.md   required submission artifacts
 ```
 

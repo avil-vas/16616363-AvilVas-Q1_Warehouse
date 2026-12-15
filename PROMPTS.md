@@ -18,4 +18,11 @@
   with an initial snapshot + post-commit pushes; scenario extended with a measured SSE
   latency check (9ms observed). All 27 checks pass.
 
+## 4. Phase 4 build
+- **Prompt:** "next phase"
+- **Outcome:** AI built the React supervisor dashboard (Vite + SSE via dev proxy):
+  live bin cards, ledger panel, scanner simulator. Verified end-to-end through the
+  proxy (initial snapshot + push 54ms) with a temporary node script after an inline
+  `node -e` one-liner failed due to PowerShell quoting — logged as an AI mistake.
+
 _(subsequent prompts will be appended as work continues)_
