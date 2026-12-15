@@ -1,0 +1,3 @@
+# Internal
+node_modules/
+.env

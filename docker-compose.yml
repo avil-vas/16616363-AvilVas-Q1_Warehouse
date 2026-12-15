@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: warehouse-mysql
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_DATABASE: warehouse
+      MYSQL_USER: warehouse
+      MYSQL_PASSWORD: warehousepw
+    ports:
+      - "3307:3306"          # host 3307 -> container 3306 (avoids clashing with a local MySQL)
+    volumes:
+      - warehouse-mysql-data:/var/lib/mysql   # persistent storage across restarts
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpw"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  warehouse-mysql-data:
