@@ -38,12 +38,18 @@ router.get('/stream/inventory', async (req, res, next) => {
 
   const listener = (event) => {
     if (filterBin && event.bin_id !== filterBin) return;
-    res.write(`event: inventory_changed\ndata: ${JSON.stringify(event)}\n\n`);
+    try {
+      res.write(`event: inventory_changed\ndata: ${JSON.stringify(event)}\n\n`);
+    } catch {
+      // Client disconnected mid-write; 'close' handler cleans up the listener.
+    }
   };
   emitter.on('inventory', listener);
 
   // Comment-only heartbeat keeps proxies from timing out the stream.
-  const heartbeat = setInterval(() => res.write(': ping\n\n'), 15000);
+  const heartbeat = setInterval(() => {
+    try { res.write(': ping\n\n'); } catch { /* client gone; close will clean up */ }
+  }, 15000);
 
   req.on('close', () => {
     clearInterval(heartbeat);

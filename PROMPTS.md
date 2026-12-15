@@ -34,4 +34,17 @@
   it. Three AI-authored bugs were caught via browser console/screenshots and the SSE
   frame content (see DECISIONS "AI was wrong" items 6-7). Scenario suite re-run: all pass.
 
+## 6. Phase 5 build
+- **Prompt:** "yup execute phase5"
+- **Outcome:** AI wrote `npm run bench` (load benchmark: concurrent receive/pick/move
+  writers, read workers, SSE push latency under load, p50/p95/p99 reporting, bench-bin
+  cleanup). First run exceeded its 120s foreground timeout and completed in the
+  background; results recorded in README (Performance).
+
+## 7. Phase 6 build
+- **Prompt:** "execute phase 6"
+- **Outcome:** AI finalized docs: DECISIONS summary ("what works / partly works / not
+  done"), DESIGN read-endpoints section, README performance + bench instructions,
+  prompt log. Final regression scenario run before the last commit.
+
 _(subsequent prompts will be appended as work continues)_

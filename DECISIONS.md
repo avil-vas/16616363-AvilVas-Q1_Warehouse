@@ -1,12 +1,18 @@
 # DECISIONS
 
 ## Summary
-- **What works:** Receive / Move / Pick with idempotency, concurrent-pick safety, batch
-  isolation, immutable ledger, bin snapshot + ledger reads, SSE live updates, seed data,
-  replay + concurrency test scripts.
-- **What partly works:** _fill in at end of build_.
-- **What I did not do:** auth, production UI, full WMS features (bin transfers across
-  warehouses with policies), horizontal scaling / Redis pub/sub, Docker for the API.
+- **What works:** Receive / Move / Pick with ledger-first idempotency (sequential and
+  concurrent duplicate retries), race-free concurrent picks (never negative), batch
+  isolation per bin, immutable ledger including rejections, bin snapshot + global/ledger
+  reads, SSE live push (<1s measured ~10-50ms), seed data, replay + concurrency scenario
+  suite (27 checks, all passing), load benchmark with p95 measurement, supervisor
+  dashboard matching the mockup with a scanner simulator.
+- **What partly works:** Performance numbers are from a single dev laptop (MySQL in
+  Docker on Windows) — indicative, not production hardware. SSE fan-out is in-process
+  only (single API replica). The dashboard is a demo surface, not a production UI.
+- **What I did not do:** auth/roles, production UI hardening, multi-replica scale-out
+  (Redis pub/sub), API Docker image, a physical-count workflow to reconcile stale
+  offline picks beyond clean rejection, packet-level stock splits inside a bin.
 
 ## ADR-1: Idempotency via PRIMARY KEY on transaction_id
 - **Decision:** The ledger's primary key *is* the idempotency key. Insert first, catch

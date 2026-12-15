@@ -73,13 +73,19 @@ over the stale intent; the movement attempt is still auditable (see ASSUMPTIONS.
 
 ## 5. Reads & Real-Time
 
+- `GET /inventory` — every bin with its current state (dashboard table; LEFT JOIN so
+  empty bins appear). Non-locking MVCC read.
 - `GET /inventory/{bin}` — plain SELECT by PK. InnoDB MVCC makes this a non-locking
   read; dashboards can never block or slow down pickers.
-- `GET /transactions/{bin}` — indexed query over the ledger.
+- `GET /transactions` — recent transactions across all bins + applied/total counters
+  for the dashboard stat cards.
+- `GET /transactions/{bin}` — indexed query over the ledger (both directions).
 - `GET /stream/inventory` — SSE. After each successful mutation commits, the handler
-  publishes `{bin, product, batch, quantity}` to an in-process EventEmitter; connected
-  supervisor dashboards receive it in well under 1s. (Single process for the slice;
-  Redis pub/sub would be the scale-out path — noted in DECISIONS.md.)
+  publishes `{bin, product, batch, quantity, change}` (the `change` field carries the
+  transaction's delta, distinct from the resulting bin quantity) to an in-process
+  EventEmitter; connected supervisor dashboards receive it in well under 1s.
+  (Single process for the slice; Redis pub/sub would be the scale-out path — noted
+  in DECISIONS.md.)
 
 ## 6. Performance
 

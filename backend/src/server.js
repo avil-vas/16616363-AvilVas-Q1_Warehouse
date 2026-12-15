@@ -3,6 +3,16 @@ const { createApp } = require('./app');
 const { pool } = require('./db');
 const { port } = require('./config');
 
+// Last-resort handlers: log and keep serving instead of dying silently.
+// (node --watch would otherwise restart us with no visible trace — for the
+// slice, log-and-continue beats crash-and-restart for shop-floor availability.)
+process.on('uncaughtException', (err) => {
+  console.error('[uncaughtException]', err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[unhandledRejection]', reason);
+});
+
 const app = createApp();
 
 pool

@@ -8,7 +8,8 @@
     "dev": "node --watch src/server.js",
     "migrate": "node src/scripts/migrate.js",
     "seed": "node src/scripts/seed.js",
-    "test:scenario": "node src/scripts/scenario.js"
+    "test:scenario": "node src/scripts/scenario.js",
+    "bench": "node src/scripts/bench.js"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
