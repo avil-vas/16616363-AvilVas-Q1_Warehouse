@@ -25,6 +25,6 @@
    all API paths address bins directly, as the sample stream does.
 8. **Single API process.** SSE pub/sub is in-process. Horizontal scaling would need
    Redis pub/sub for fan-out — recorded as a future path, not built.
-9. **Timestamps.** `client_ts` is stored as provided (UTC-normalised on insert);
+9. **Timestamps.** `client_ts` is stored as provided ( UTC-normalised on insert);
    `server_ts` (millisecond precision) is authoritative for ordering the ledger.
 10. **Quantities are integers** (units scanned).
