@@ -16,7 +16,14 @@ function createApp() {
     }
   });
 
-  // Core inventory routes are mounted in Phase 2 (see routes/inventory.js).
+  // Core inventory routes (Phase 2).
+  app.use('/', require('./routes/inventory'));
+
+  // Central error handler: unexpected DB/engine failures -> 500.
+  app.use((err, req, res, next) => {
+    console.error(`[error] ${req.method} ${req.path}:`, err.code || '', err.message);
+    res.status(500).json({ error: 'internal_error', detail: err.code || err.message });
+  });
 
   return app;
 }

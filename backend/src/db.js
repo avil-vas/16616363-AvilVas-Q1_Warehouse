@@ -16,6 +16,9 @@ const pool = mysql.createPool({
   namedPlaceholders: false,
   // One SQL statement per query unless explicitly multi=True — keeps us safe by default.
   multipleStatements: false,
+  // Serialize/parse all DATETIME/TIMESTAMP values as UTC so client_ts offsets
+  // stored via new Date(client_ts) are timezone-neutral end to end.
+  timezone: 'Z',
   dateStrings: false,
 });
 

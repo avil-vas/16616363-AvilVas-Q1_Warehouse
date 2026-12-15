@@ -56,4 +56,14 @@
 - **Why:** Brief allows any local persistent setup; keeps dev loop fast.
 
 ## Where the AI was wrong and how I caught it
-_fill in during/after build with concrete examples_
+1. **Move endpoint rejected by its own validation.** The AI's first version of the route
+   validator defaulted `needsBin = true`, so `POST /inventory/move` (which uses
+   `from_bin`/`to_bin`, not `bin`) failed with "bin is required" — the sample-stream
+   scenario TXN-102 failed while every concurrency check passed.
+   **Caught by** the scenario script (`npm run test:scenario`) before any manual
+   testing; fixed by defaulting `needsBin = false`.
+2. **Stale server process masked the fix.** After the fix the scenario still failed
+   identically because the API was still running the pre-fix code in the background.
+   **Caught by** noticing results were byte-identical across runs; resolved by
+   restarting the server (and switching to `npm run dev` / `node --watch` while
+   iterating).

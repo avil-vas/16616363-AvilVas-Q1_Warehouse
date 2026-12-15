@@ -6,4 +6,10 @@
 - **Prompt:** "The above uploaded pdf explains the problem that i am trying to solve and i want u to go through the pdf and understand the problem and I want u to use node js and express js for backend and mysql for databse connection and reactjs for frontend and i want u to devide the entire problem into small steps .start from backend and database connection."
 - **Outcome:** AI summarised the brief, produced a phased plan; I chose Docker Compose for MySQL and to build Phase 0+1 first.
 
+## 2. Phase 1 build
+- **Prompt:** "yes start phase 2"
+- **Outcome:** AI implemented the three mutation endpoints with ledger-first idempotency,
+  guarded atomic pick, sorted-lock move, and an end-to-end scenario script. Scenario
+  found a validation bug in the move route (AI-authored), fixed and re-run: all checks pass.
+
 _(subsequent prompts will be appended as work continues)_
