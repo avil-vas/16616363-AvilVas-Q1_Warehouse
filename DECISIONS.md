@@ -72,3 +72,7 @@
    mangling produced `id=" root\"` and a SyntaxError.
    **Caught by** the immediate SyntaxError pointing at mangled quotes; fixed by
    writing the script to a real file instead of inlining it.
+4. **Ledger panel rendered missing product/batch.** The AI's first dashboard code read
+   `t.product`/`t.batch` while the API returns `product_id`/`batch_id`, so ledger rows
+   displayed "5 × /". **Caught by** reading a screenshot of the running UI; fixed and
+   verified in the browser.

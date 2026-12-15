@@ -199,7 +199,7 @@ export default function App() {
               {ledger.slice().reverse().map((t) => (
                 <li key={t.transaction_id + t.status} className={t.status === 'APPLIED' ? 'ok' : 'rej'}>
                   <span className="op">{t.operation}</span>
-                  <span>{t.quantity} × {t.product}/{t.batch}</span>
+                  <span>{t.quantity} × {t.product_id}/{t.batch_id}</span>
                   <span className="route">
                     {t.from_bin || '—'} → {t.to_bin || '—'}
                   </span>
